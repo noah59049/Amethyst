@@ -86,7 +86,7 @@ void getMobility_(const int side, int arr[], const int length) {
             } // end while remainingPieces
         } // end for loop over piece
     } // end for loop over i
-} // end getMobility
+} // end getMobility_
 
 bitboard_t getPawnAttackedSquares(const bitboard_t pawnSquares, const side_t side) {
     if (side == sides::WHITE) {
@@ -119,7 +119,7 @@ void getPawnThreats_(const int side, int arr[], const int length) {
             arr[index] = std::popcount(pawnThreats);
         } // end for loop over piece
     } // end for loop over i
-} // end getPawnThreats
+} // end getPawnThreats_
 
 void getPSTs_(const int side, const int piece, const int maxPieces, int arr[], const int length) {
     std::vector<ChessBoard> boards = readBook(length);
