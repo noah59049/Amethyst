@@ -2,6 +2,7 @@
 #include "logarithm.h"
 #include "attacks.h"
 #include "hcetuner.h"
+#include "bitmasks.h"
 
 #include <iostream>
 #include <fstream>
@@ -86,6 +87,39 @@ void getMobility_(const int side, int arr[], const int length) {
         } // end for loop over piece
     } // end for loop over i
 } // end getMobility
+
+bitboard_t getPawnAttackedSquares(const bitboard_t pawnSquares, const side_t side) {
+    if (side == sides::WHITE) {
+        const bitboard_t  left_attacks = (pawnSquares & masks::NOT_A_FILE) >> 7;
+        const bitboard_t right_attacks = (pawnSquares & masks::NOT_H_FILE) << 9;
+        return left_attacks & right_attacks;
+    }
+    else if (side == sides::BLACK) {
+        const bitboard_t  left_attacks = (pawnSquares & masks::NOT_A_FILE) >> 9;
+        const bitboard_t right_attacks = (pawnSquares & masks::NOT_H_FILE) << 7;
+        return left_attacks & right_attacks;
+    }
+    else {
+        std::cout << "Error in pawnAttackedSquares: side is not legal" << std::endl;
+        exit(1);
+    }
+}
+
+void getPawnThreats_(const int side, int arr[], const int length) {
+    // Like getMobility_, this is a 2D array, so the first 6 entries refer to the first fen
+    std::vector<ChessBoard> boards = readBook(length);
+    for (int i = 0; i < length; i++) {
+        const ChessBoard board = boards.at(i);
+        const bitboard_t pawnSquares = board.getPieceBB(pcs::PAWN) & board.getSideBB(side);
+        const bitboard_t attackedSquares = getPawnAttackedSquares(pawnSquares, side);
+        const bitboard_t enemyPieces = board.getSideBB(side ^ 1);
+        for (piece_t piece = pcs::PAWN; piece <= pcs::KING; piece++) {
+            const int index = i * 6 + piece;
+            const bitboard_t pawnThreats = attackedSquares & board.getPieceBB(piece) & enemyPieces;
+            arr[index] = std::popcount(pawnThreats);
+        } // end for loop over piece
+    } // end for loop over i
+} // end getPawnThreats
 
 void getPSTs_(const int side, const int piece, const int maxPieces, int arr[], const int length) {
     std::vector<ChessBoard> boards = readBook(length);
