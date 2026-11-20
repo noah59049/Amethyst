@@ -23,6 +23,7 @@
 #include "tt.h"
 #include "movegenerator.h"
 #include "hce.h"
+#include "hcetuner.h"
 
 // I don't think this is really necessary
 // But why not leave it in
@@ -772,6 +773,17 @@ void stagedMovegenKiwipeteTest() {
     }
 }
 
+void pawnThreatsTest() {
+    const int length = 7153281;
+    std::vector<int> pawnThreats(length * 6);
+    getPawnThreats_(sides::WHITE, pawnThreats.data(), length);
+    std::cout << "pawn threats for first position are ";
+    for (int i = 0; i < 6; i++) {
+        std::cout << pawnThreats.at(i) << ", ";
+    }
+    std::cout << std::endl;
+}
+
 int main() {
     std::cout << "Hello, World!" << std::endl;
 //    runAllMovesTests();
@@ -781,9 +793,9 @@ int main() {
 //    splitperft("r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq -",1);
 //    fenTestSuite("lichess-big3-scrubbed.epd"); // This passed
 //    startposPerft(6); // This looks good
-    runPerftSuite("standard.epd", true);
+    // runPerftSuite("standard.epd", true);
 //    runZobristPerftSuite("standard.epd", true); // This only works if we stop printing halfmove and fullmove in fens
-   runEvalTestSuite("Noah.epd", "NoahResults.txt");
+//    runEvalTestSuite("Noah.epd", "NoahResults.txt");
 //    runEasyPuzzleTestSuite("easy_puzzles.txt", "easy_puzzle_answers.txt");
 //    printFenMoveOrder("r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1"); // kiwipete
 //    printFenMoveOrder("r1b1k2r/pPpp1p2/8/2b1p1pp/2Qnn1P1/2PP1N2/1qN1PPBP/R1B1K2R w KQkq - 0 14");
@@ -792,5 +804,6 @@ int main() {
 //    nullMoveTests();
 //    canTryNMPTests();
 //    stagedMovegenKiwipeteTest();
+    pawnThreatsTest();
     return 0;
 }

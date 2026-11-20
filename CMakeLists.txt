@@ -46,6 +46,7 @@ add_executable(amethyst_chess3_test tests.cpp
         hce.cpp
         corrhist.cpp
         corrhist.h
+        hcetuner.cpp
 )
 
 add_library(amethyst_tuner SHARED tunerext.cpp)
