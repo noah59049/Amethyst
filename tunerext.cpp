@@ -23,6 +23,10 @@ extern "C" void getMobility(const int side, int arr[], const int length) {
     getMobility_(side, arr, length);
 }
 
+extern "C" void getPawnThreats(const int side, int arr[], const int length) {
+    getPawnThreats_(side, arr, length);
+}
+
 extern "C" void getPSTs(const int side, const int piece, const int maxPieces, int arr[], const int length) {
     getPSTs_(side, piece, maxPieces, arr, length);
 }
