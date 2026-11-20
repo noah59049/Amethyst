@@ -14,7 +14,8 @@
 #include <vector>
 
 // "Baking in" the book name is not ideal, but it is somewhat difficult to pass in strings to a dylib in python.
-const std::string bookFilename = "../build/release/Noah.epd";
+const std::string bookFilename = "Noah.epd";
+const std::string bookFilename2 = "../build/release/Noah.epd";
 
 std::vector<ChessBoard> readBook(const int length) {
     // Step 1: Initialize stuff
@@ -22,13 +23,20 @@ std::vector<ChessBoard> readBook(const int length) {
     std::ifstream file(bookFilename);
     std::string line;
 
+    // Step 2: Try 2 locations to find the file
+    // This program might be run from tuner/ or from build/release/, so we need to try 2 locations to find Noah.epd
+    if (file.peek() == EOF) { // maybe we're in the wrong directory, try again
+        file = std::ifstream(bookFilename2);
+    }
+    if (file.peek() == EOF) { // We tried both locations
+        std::cout << "Error in readBook: file is empty" << std::endl;
+        exit(1);
+    }
+
     // Step 2: Read in one position for each line in the file
     for (int i = 0; i < length; i++) {
         if (file.peek() == EOF) {
-            if (i == 0)
-                std::cout << "Error in readBook: file is empty";
-            else
-                std::cout << "Error in readBook: reached end of file before book length limit was reached" << std::endl;
+            std::cout << "Error in readBook: reached end of file before book length limit was reached" << std::endl;
             exit(1);
         }
         getline(file, line);
