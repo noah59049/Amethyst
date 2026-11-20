@@ -15,23 +15,40 @@
 
 // "Baking in" the book name is not ideal, but it is somewhat difficult to pass in strings to a dylib in python.
 const std::string bookFilename = "Noah.epd";
-const std::string bookFilename2 = "../build/release/Noah.epd";
+
+std::string getBookPath(const std::string stem) {
+    std::string path = stem;
+
+    // Step 1: Try in the same directory as this is being executed
+    std::ifstream file(path);
+    if (file.peek() == EOF) {
+        // This might be running in tuner/
+        // But the book of fens is in build/release/
+        path = "../build/release/" + stem;
+        file = std::ifstream(path);
+    }
+    else {
+        // We found it
+        return path;
+    }
+
+    // Step 2: Try in ../build/release/
+    if (file.peek() == EOF) { 
+        // We tried both locations, and neither have the file
+        std::cout << "Error in getBookFilename: could not find non-empty file" << std::endl;
+        exit(1);
+    }
+    else {
+        // We found it
+        return path;
+    }
+}
 
 std::vector<ChessBoard> readBook(const int length) {
     // Step 1: Initialize stuff
     std::vector<ChessBoard> book;
-    std::ifstream file(bookFilename);
+    std::ifstream file(getBookPath(bookFilename));
     std::string line;
-
-    // Step 2: Try 2 locations to find the file
-    // This program might be run from tuner/ or from build/release/, so we need to try 2 locations to find Noah.epd
-    if (file.peek() == EOF) { // maybe we're in the wrong directory, try again
-        file = std::ifstream(bookFilename2);
-    }
-    if (file.peek() == EOF) { // We tried both locations
-        std::cout << "Error in readBook: file is empty" << std::endl;
-        exit(1);
-    }
 
     // Step 2: Read in one position for each line in the file
     for (int i = 0; i < length; i++) {
@@ -214,7 +231,7 @@ int get_phase(const std::string& fen) {
 
 void getPhases_(int arr[], const int length) {
     // Step 1: Initialize stuff
-    std::ifstream file(bookFilename);
+    std::ifstream file(getBookPath(bookFilename));
     std::string line;
 
     // Step 2: Read in one position and compute phase for each line in the file
@@ -237,7 +254,7 @@ void getPhases_(int arr[], const int length) {
 
 void getResults_(float arr[], const int length) {
     // Step 1: Initialize stuff
-    std::ifstream file(bookFilename);
+    std::ifstream file(getBookPath(bookFilename));
     std::string line;
 
     // Step 2: Read in each line
