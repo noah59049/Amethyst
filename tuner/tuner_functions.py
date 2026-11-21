@@ -529,22 +529,22 @@ def get_material_weights(model : Tuner):
         )
     return material_weights
 
-def print_material_weights(model : Tuner):
+def print_material_weights(model : Tuner, file = sys.stdout):
     w = get_material_weights(model)
     strw = [f"S{int(e[0]), int(e[1])}" for e in w]
     strw2 = "{" + ", ".join(strw) + "}"
     line = f"constexpr {eval_t_name} material[6] = {strw2};"
-    print(line)
+    print(line, file=file)
 
-def print_king_bucketed_psts(model: Tuner):
+def print_king_bucketed_psts(model: Tuner, file = sys.stdout):
     params = model.embedding_layers
     material_weights = get_material_weights(model)
-    print(f"    constexpr std::array<std::array<std::array<{eval_t_name}, 64>, 6>, {NUM_KING_BUCKETS}> psts = " + "{{")
+    print(f"    constexpr std::array<std::array<std::array<{eval_t_name}, 64>, 6>, {NUM_KING_BUCKETS}> psts = " + "{{", file=file)
     for bucket in range(NUM_KING_BUCKETS):
         idx = bucket * 64
-        print(" " * 10 + "{{")
+        print(" " * 10 + "{{", file=file)
         for piece_type in range(6):
-            print(" " * 19 + "{")
+            print(" " * 19 + "{", file=file)
 
             # Get PSTs for just this bucket
             raw_weights = params[piece_type].weight.data.int()[:-1,:]
@@ -557,13 +557,13 @@ def print_king_bucketed_psts(model: Tuner):
             l = max(l1, l2)
 
             for i, thing in enumerate(pst_weights_bucketed):
-                print(f"{" " * 23 * (1 - i % 8)}S({thing[0]:{l}},{thing[1]:{l}}), ", end = "\n" * (i % 8 - 6))
-            print(" " * 19 + "},")
-        print(" " * 10 + "}},")
-    print(" " * 8 + "}}; // hash=" + f"{model.get_hash()}")
+                print(f"{" " * 23 * (1 - i % 8)}S({thing[0]:{l}},{thing[1]:{l}}), ", end = "\n" * (i % 8 - 6), file=file)
+            print(" " * 19 + "},", file=file)
+        print(" " * 10 + "}},", file=file)
+    print(" " * 8 + "}}; // hash=" + f"{model.get_hash()}", file=file)
 
 
-def print_continuous_weights(model: Tuner):
+def print_continuous_weights(model: Tuner, file = sys.stdout):
     # Step 1: Continuous weights
     weights_tensor = model.continuous_layer.weight
     index = 0
@@ -574,9 +574,14 @@ def print_continuous_weights(model: Tuner):
         str_feature_weights = [f"S{int(feature_weights[0, i]), int(feature_weights[1, i])}" for i in range(feature_weights.shape[1])]
         strw2 = "{" + ", ".join(str_feature_weights) + "}"
         line = f"constexpr {eval_t_name} {feature_name}[{dims}] = {strw2};"
-        print(line)
+        print(line, file = file)
         index += dims
-    print(f"// hash={model.get_hash()}")
+    print(f"// hash={model.get_hash()}", file = file)
+
+def print_model(model : Tuner, file = sys.stdout):
+    print_material_weights(model, file = file)
+    print_continuous_weights(model, file = file)
+    print_king_bucketed_psts(model, file = file)
 
 def save_results_to_directory(model: Tuner, run_data: dict | None = None):
     # Step 1: Make the directory
@@ -597,8 +602,8 @@ def save_results_to_directory(model: Tuner, run_data: dict | None = None):
             json.dump(run_data, file, indent = 2)
 
     # Step 4: Save the eval printout
-
-
+    with open(new_results_dir / "eval_printout", "w") as file:
+        print_model(model, file = file)
 
 # IIRC this function is used to make sure the engine and tuner evals match exactly
 def save_eval_to_file(model, filename):
