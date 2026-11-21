@@ -14,6 +14,8 @@ import io
 import hashlib
 import json
 import matplotlib.pyplot as plt
+import os
+from pathlib import Path
 
 ###################
 #### Constants ####
@@ -575,6 +577,28 @@ def print_continuous_weights(model: Tuner):
         print(line)
         index += dims
     print(f"// hash={model.get_hash()}")
+
+def save_results_to_directory(model: Tuner, run_data: dict | None = None):
+    # Step 1: Make the directory
+    hash : str = model.get_hash()
+    models_dir = Path("models")
+    assert models_dir.exists(), "Directory 'models' does not exist. You must be in the wrong directory."
+    new_results_dir = models_dir / hash
+    if not new_results_dir.exists():
+        os.mkdir(new_results_dir)
+
+    # Step 2: Save the model
+    torch.save(model, new_results_dir / "model")
+    torch.save(model.state_dict(), new_results_dir / "model_state_dict")
+
+    # Step 3: Save the run data
+    if run_data is not None:
+        with open(new_results_dir / "run_data", "w") as file:
+            json.dump(run_data, file, indent = 2)
+
+    # Step 4: Save the eval printout
+
+
 
 # IIRC this function is used to make sure the engine and tuner evals match exactly
 def save_eval_to_file(model, filename):
