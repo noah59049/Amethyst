@@ -605,7 +605,7 @@ def save_results_to_directory(model: Tuner, run_data: dict | None = None):
     with open(new_results_dir / "eval_printout", "w") as file:
         print_model(model, file = file)
 
-# IIRC this function is used to make sure the engine and tuner evals match exactly
+# The results of this function will be called from tests.cpp to make sure that the eval from the engine and from the tuner match exactly.
 def save_eval_to_file(model, filename):
     evals = model.forward_as_in_engine(get_phases(), get_continuous_tensor(), get_embeddings())
     with open(filename, "w") as file:
