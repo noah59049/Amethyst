@@ -784,6 +784,26 @@ void pawnThreatsTest() {
     std::cout << std::endl;
 }
 
+void examineSpecificPawnThreats() {
+    const int length = 90;
+    std::vector<int> whitePawnThreats(length * 6);
+    getPawnThreats_(sides::WHITE, whitePawnThreats.data(), length);
+    std::vector<int> blackPawnThreats(length * 6);
+    getPawnThreats_(sides::BLACK, blackPawnThreats.data(), length);
+
+    std::cout << "white pawn threats for 89th position are ";
+    for (int i = 0; i < 6; i++) {
+        std::cout << whitePawnThreats.at(89 * 6 + i) << ", ";
+    }
+    std::cout << std::endl;
+
+    std::cout << "black pawn threats for 89th position are ";
+    for (int i = 0; i < 6; i++) {
+        std::cout << blackPawnThreats.at(89 * 6 + i) << ", ";
+    }
+    std::cout << std::endl;
+}
+
 int main() {
     std::cout << "Hello, World!" << std::endl;
 //    runAllMovesTests();
@@ -804,6 +824,6 @@ int main() {
 //    nullMoveTests();
 //    canTryNMPTests();
 //    stagedMovegenKiwipeteTest();
-    pawnThreatsTest();
+    examineSpecificPawnThreats();
     return 0;
 }
