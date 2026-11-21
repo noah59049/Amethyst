@@ -12,3 +12,4 @@ tuner/graphs
 *.dylib
 tuner/NoahResults.txt
 tuner/.python-version
+tuner/models
