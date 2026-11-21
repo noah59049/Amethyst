@@ -209,7 +209,12 @@ CONTINUOUS_FUNCTIONS = [
         "mobility",
         6,
         get_mobility
-    )
+    ),
+    ContinuousFeature(
+        "pawn_threats",
+        6,
+        get_pawn_threats
+    ),
 ]
 
 
