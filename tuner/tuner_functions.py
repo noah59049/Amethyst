@@ -44,6 +44,25 @@ libtuner.getMobility.argtypes = [c_int, POINTER(c_int), c_int]
 libtuner.getPawnThreats.argtypes = [c_int, POINTER(c_int), c_int]
 libtuner.getPSTs.argtypes = [c_int, c_int, c_int, POINTER(c_int), c_int]
 
+# This get_fens function is only for debugging purposes. It is not meant to be called during normal runs.
+data_path = "../build/release/Noah.epd"
+@functools.cache
+def get_fens(dataset_type : str = "all") -> list[str]:
+    fens = []
+    with open(data_path, "r") as file:
+        for i in range(FENS_TO_KEEP):
+            fens.append(file.readline())
+
+    if dataset_type == "train":
+        return fens[:TRAINING_FENS]
+    elif dataset_type == "val":
+        return fens[TRAINING_FENS:]
+    elif dataset_type == "all":
+        return fens
+    else:
+        raise ValueError(f"Unrecognized value: {dataset_type=}")
+
+
 @functools.cache
 def get_results(dataset_type : str = "all"):
     # I could optimize this not to calculate 3 different times for "train", "val", and "all", but it's so fast it doesn't matter
