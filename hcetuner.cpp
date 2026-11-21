@@ -117,12 +117,12 @@ bitboard_t getPawnAttackedSquares(const bitboard_t pawnSquares, const side_t sid
     if (side == sides::WHITE) {
         const bitboard_t  left_attacks = (pawnSquares & masks::NOT_A_FILE) >> 7;
         const bitboard_t right_attacks = (pawnSquares & masks::NOT_H_FILE) << 9;
-        return left_attacks & right_attacks;
+        return left_attacks | right_attacks;
     }
     else if (side == sides::BLACK) {
         const bitboard_t  left_attacks = (pawnSquares & masks::NOT_A_FILE) >> 9;
         const bitboard_t right_attacks = (pawnSquares & masks::NOT_H_FILE) << 7;
-        return left_attacks & right_attacks;
+        return left_attacks | right_attacks;
     }
     else {
         std::cout << "Error in pawnAttackedSquares: side is not legal" << std::endl;
