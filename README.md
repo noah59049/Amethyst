@@ -37,9 +37,7 @@ This builds the following in `build/release/`:
 
 For a debug build, use `--preset debug` in both commands. The output then goes to `build/debug/`.
 
-### Building the tuner library
-
-[hcetuner.cpp](hcetuner.cpp) compiles to a shared library that the Python tuner ([amethyst-tuner](https://github.com/noah59049/amethyst-tuner)) calls to compute features from training positions. The full build above already includes it. To build only the library:
+[hcetuner.cpp](hcetuner.cpp) compiles to a shared library that the Python tuner in `tuner` calls to compute features from training positions. The full build above already includes it. To build only the library:
 
 ```sh
 cmake --preset release
