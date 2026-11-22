@@ -33,18 +33,13 @@ This builds the following in `build/release/`:
 
 - `amethyst_chess3`: the engine
 - `amethyst_chess3_test`: the test suite
-- `libamethyst_tuner.dylib`: the tuner library (see below)
+- `build/release/libamethyst_tuner.dylib` on macOS, `libamethyst_tuner.so` on Linux, or `amethyst_tuner.dll` on Windows: the tuner library (see below)
 
 For a debug build, use `--preset debug` in both commands. The output then goes to `build/debug/`.
 
-[hcetuner.cpp](hcetuner.cpp) compiles to a shared library that the Python tuner in `tuner` calls to compute features from training positions. The full build above already includes it. To build only the library:
+## Tuner
 
-```sh
-cmake --preset release
-cmake --build --preset release --target amethyst_tuner
-```
-
-The output is `build/release/libamethyst_tuner.dylib` on macOS, `libamethyst_tuner.so` on Linux, or `amethyst_tuner.dll` on Windows.
+[tunerext.cpp](tunerext.cpp) compiles to a shared library that the Python tuner in `tuner` calls to compute features from training positions.
 
 The library reads its training positions from a file named `Noah.epd` in the current working directory of the process that loads it. If it is not found there, it looks in `../build/release`. This is because the tuner library is sometimes called from `tuner`. Each line is a FEN followed by the game result as a number in square brackets. `[1.0]` = white wins, `[0.5]` = draw, `[0.0]` = black wins.
 
