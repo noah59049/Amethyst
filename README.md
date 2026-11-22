@@ -90,7 +90,8 @@ Amethyst is currently single-threaded.
 ## Running the tests
 
 ```sh
-./build/release/amethyst_chess3_test
+cd build/release
+./amethyst_chess3_test
 ```
 
 ## Code overview
