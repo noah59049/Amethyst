@@ -46,7 +46,7 @@ cmake --build --preset release --target amethyst_tuner
 
 The output is `build/release/libamethyst_tuner.dylib` on macOS, `libamethyst_tuner.so` on Linux, or `amethyst_tuner.dll` on Windows.
 
-The library reads its training positions from a file named `Noah.epd` in the current working directory of the process that loads it. Each line is a FEN followed by the game result as a number in square brackets. `[1.0]` = white wins, `[0.5]` = draw, `[0.0]` = black wins.
+The library reads its training positions from a file named `Noah.epd` in the current working directory of the process that loads it. If it is not found there, it looks in `../build/release`. This is because the tuner library is sometimes called from `tuner`. Each line is a FEN followed by the game result as a number in square brackets. `[1.0]` = white wins, `[0.5]` = draw, `[0.0]` = black wins.
 
 ## Running
 
