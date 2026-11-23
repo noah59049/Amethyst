@@ -17,7 +17,7 @@ namespace hce {
         return (uint32_t(uint16_t(mg)) << 16) + eg;
     }
 
-    // PSTs are bucketed by the friendly king
+    // PSTs are bucketed by the friendly king and by the enemy king
     // There are only two buckets:
     // queenside and kingside
     constexpr auto NUM_KING_BUCKETS = 4;
