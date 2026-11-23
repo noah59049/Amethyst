@@ -293,7 +293,10 @@ namespace hce {
     \********************************/
 
     // The PSTs above are designed for readability, so you can see the 8x8 thing and look at the weights as if they are squares on a chessboard
-    // However Amethyst uses a1=0, a8=7, h1=56, h8=63
+    // This means, for a given bucket, you see the value of a piece on that square if the PSTs were viewed as a chessboard from your perspective
+    // We need to repack the PSTs because the indices we need for the engine are not those
+    // 1) a1 = 1, but the first element in the list is "a8", for a normal engine
+    // 2) Amethyst uses a1=0, a8=7, h1=56, h8=63 (this is not standard convention, but it's fairly "baked in" now)
     // This means that we need to mirror the PSTs from part 2 across the a1-h8 diagonal before we index them
     // 
     constexpr square_t flipSquare(square_t square) {
