@@ -297,7 +297,7 @@ namespace hce {
     // We need to repack the PSTs because the indices we need for the engine are not those
     // 1) a1 = 1, but the first element in the list is "a8", for a normal engine
     // 2) Amethyst uses a1=0, a8=7, h1=56, h8=63 (this is not standard convention, but it's fairly "baked in" now)
-    // This means that we need to mirror the PSTs from part 2 across the a1-h8 diagonal before we index them
+    // This means that we need to flip the PSTs vertically, then mirror them across the a1-h8 diagonal before we index them
     // 
     constexpr square_t flipSquare(square_t square) {
         // Returns the square reflected across the a1-h8 diagonal
