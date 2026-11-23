@@ -554,7 +554,7 @@ def print_king_bucketed_psts(model: Tuner, file = sys.stdout):
             # Flip PSTs
             # TODO: Use better variable names? like pst_weights_bucketed_flipped
             pst_weights_bucketed = [pst_weights_bucketed[i ^ 56] for i in range(64)]
-            pst_weights_bucketed = torch.tensor(pst_weights_bucketed)
+            pst_weights_bucketed = torch.stack(pst_weights_bucketed)
 
             # Determine how much whitespace we need
             l1 = len(str(torch.min(pst_weights_bucketed).item()))
