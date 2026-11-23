@@ -608,6 +608,17 @@ def save_results_to_directory(model: Tuner, run_data: dict | None = None):
     with open(new_results_dir / "eval_printout", "w") as file:
         print_model(model, file = file)
 
+def load_model_from_hash(hash : str, use_state_dict: bool = False):
+    dir = Path("models") / hash
+    assert dir.exists(), f"Path to {dir} does not exist."
+    if use_state_dict:
+        model = Tuner()
+        model.load_state_dict(dir / "model_state_dict")
+    else:
+        model = torch.load(dir / "model")
+    return model
+
+
 # The results of this function will be called from tests.cpp to make sure that the eval from the engine and from the tuner match exactly.
 def save_eval_to_file(model, filename):
     evals = model.forward_as_in_engine(get_phases(), get_continuous_tensor(), get_embeddings())
