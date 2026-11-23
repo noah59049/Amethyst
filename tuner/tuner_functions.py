@@ -555,8 +555,8 @@ def print_king_bucketed_psts(model: Tuner, file = sys.stdout):
             pst_weights_bucketed = [pst_weights_bucketed[i ^ 56] for i in range(64)]
 
             # Determine how much whitespace we need
-            l1 = len(str(torch.min(pst_weights_bucketed).item()))
-            l2 = len(str(torch.max(pst_weights_bucketed).item()))
+            l1 = len(str(min(pst_weights_bucketed).item()))
+            l2 = len(str(max(pst_weights_bucketed).item()))
             l = max(l1, l2)
 
             for i, thing in enumerate(pst_weights_bucketed):
