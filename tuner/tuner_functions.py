@@ -615,7 +615,7 @@ def load_model_from_hash(hash : str, use_state_dict: bool = False):
         model = Tuner()
         model.load_state_dict(dir / "model_state_dict")
     else:
-        model = torch.load(dir / "model")
+        model = torch.load(dir / "model", weights_only=False)
     return model
 
 
