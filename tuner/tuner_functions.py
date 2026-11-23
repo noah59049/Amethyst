@@ -551,6 +551,9 @@ def print_king_bucketed_psts(model: Tuner, file = sys.stdout):
             pst_weights = raw_weights - material_weights[piece_type]
             pst_weights_bucketed = pst_weights[idx:idx+64,:]
 
+            # Flip PSTs
+            pst_weights_bucketed = [pst_weights_bucketed[i ^ 56] for i in range(64)]
+
             # Determine how much whitespace we need
             l1 = len(str(torch.min(pst_weights_bucketed).item()))
             l2 = len(str(torch.max(pst_weights_bucketed).item()))
