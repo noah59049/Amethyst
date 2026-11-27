@@ -281,10 +281,9 @@ EMBEDDING_DIMS = [256] * 6
 # So if EMBEDDING_DIMS[0] is 64, a Tuner will have its first embedding layer be a nn.Embedding(65, 2, padding_idx = 64)
 
 SCALING_TERM = 28 * 400 / 2.1 
-# Yes that should be a 24 instead of 28 and that's on my to do list to change
-# Unfortunately it's not as simple as "just change it"
-# The "28" typo effectively uses a different scaling term than 400
-# This changes the weights of everything
+# This was a typo, that 28 should be a 24
+# But I tried changing it to 24, and it lost 36 elo
+# I guess the search likes the slightly-higher-than-normal eval weights
 
 class Tuner(nn.Module):
     def __init__(self):
