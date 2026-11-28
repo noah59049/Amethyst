@@ -806,28 +806,42 @@ void examineSpecificPawnThreats() {
     std::cout << std::endl;
 }
 
-void printConthistScoreRange() {
+void printHistoryScoreRange() {
     sg::depthLimit = 12;
     sg::nodesLimit = INT64_MAX;
     sg::hardTimeLimit = 1000000000;
     sg::softTimeLimit = 1000000000;
 
     std::shared_ptr<sg::ThreadData> threadData = rootSearch(ChessBoard::fromFEN("r1bq1rk1/1pp2ppp/2n1pn2/p2p2B1/2PP4/P1Q2N2/1P2PPPP/R3KB1R w KQ a6 0 9"));
-    int minScore = 0;
-    int maxScore = 0;
+    int minButterflyScore = 0;
+    int maxButterflyScore = 0;
+    int minConthistScore = 0;
+    int maxConthistScore = 0;
     for (int i = 0; i < (1 << 25); i++) {
         const int side = i & 1;
         const int lastMoveFromTo = (i >> 1) & 4095;
         const int fromTo = i >> 13;
-        const history_t score = threadData->conthist[side][lastMoveFromTo][fromTo];
-        if (score < minScore) {
-            minScore = score;
+        
+        // Butterfly history
+        const history_t butterflyScore = threadData->butterflyHistory[side][fromTo];
+        if (butterflyScore < minButterflyScore) {
+            minButterflyScore = butterflyScore;
         }
-        if (score > maxScore) {
-            maxScore = score;
+        if (butterflyScore > maxButterflyScore) {
+            maxButterflyScore = butterflyScore;
+        }
+
+        // Conthist
+        const history_t conthistScore = threadData->conthist[side][lastMoveFromTo][fromTo];
+        if (conthistScore < minConthistScore) {
+            minConthistScore = conthistScore;
+        }
+        if (conthistScore > maxConthistScore) {
+            maxConthistScore = conthistScore;
         }
     }
-    std::cout << "Conthist min score is " << minScore << " max score is " << maxScore;
+    std::cout << "Butterfly min score is " << minButterflyScore << " max score is " << maxButterflyScore << std::endl;
+    std::cout << "Conthist min score is " << minConthistScore << " max score is " << maxConthistScore << std::endl;
 }
 
 int main() {
@@ -851,6 +865,6 @@ int main() {
 //    canTryNMPTests();
 //    stagedMovegenKiwipeteTest();
 //    examineSpecificPawnThreats();
-    printConthistScoreRange();
+    printHistoryScoreRange();
     return 0;
 }
