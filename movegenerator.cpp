@@ -3,6 +3,7 @@
 #include <cstddef>
 #include <cstdlib>
 #include <functional>
+#include <algorithm>
 
 move_t MoveGenerator::nextPseudolegalMove()  {
     if (stage == TT_MOVE) {
@@ -56,7 +57,9 @@ move_t MoveGenerator::nextPseudolegalMove()  {
                     quietsBadTacticals.moveList[i] = quietsBadTacticals.pop_back();
                 }
                 else {
-                    const auto historyScore = threadData.butterflyHistory[board.getSTM()][mvs::getFromTo(move)];
+                    const history_t butterflyHistoryScore = threadData.butterflyHistory[board.getSTM()][mvs::getFromTo(move)];
+                    const history_t conthistScore = lastMove == 0 ? 0 : threadData.conthist[board.getSTM()][mvs::getFromTo(lastMove)][mvs::getFromTo(move)];
+                    const history_t historyScore = std::clamp(butterflyHistoryScore + conthistScore, -512, 511);
                     quietsBadTacticals.moveList[i] |= move_t(512 + historyScore) << 22;
                 } // end else
             } // end for loop over i
@@ -93,11 +96,12 @@ move_t MoveGenerator::nextPseudolegalMove()  {
     exit(1); // We shouldn't ever reach here
 } // end nextPseudolegalMove method
 
-MoveGenerator::MoveGenerator(const sg::ThreadData &threadData, const ChessBoard &board1, move_t ttMove) : threadData(threadData), board(board1) {
+MoveGenerator::MoveGenerator(const sg::ThreadData &threadData, const ChessBoard &board1, move_t ttMove, move_t lastMove) : threadData(threadData), board(board1) {
     this->ttMove = ttMove;
     stage = TT_MOVE;
     nextMoveIndex = 0;
     badTacticalsCount = 0;
+    this->lastMove = lastMove;
     hasGenerated = false;
 }
 
