@@ -3,6 +3,7 @@
 #include <string>
 #include <chrono>
 #include <iostream>
+#include <memory>
 
 #include "search.h"
 
@@ -56,8 +57,8 @@ perft_t bench() {
         std::cout << "-----------" << std::endl;
 
         ChessBoard board = ChessBoard::fromFEN(fen);
-        sg::ThreadData result = rootSearch(board);
-        totalNodes += result.nodes;
+        std::shared_ptr<sg::ThreadData> result = rootSearch(board);
+        totalNodes += result->nodes;
     }
 
     sg::GLOBAL_TT.clear();

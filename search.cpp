@@ -11,6 +11,7 @@
 #include <cmath>
 #include <algorithm>
 #include <string>
+#include <memory>
 
 class SearchCancelledException : std::exception {
 
@@ -251,9 +252,9 @@ eval_t negamax(sg::ThreadData& threadData, const ChessBoard& board, depth_t dept
     return bestScore;
 }
 
-sg::ThreadData rootSearch(const ChessBoard board) {
+std::shared_ptr<sg::ThreadData> rootSearch(const ChessBoard board) {
     // Step 1: Initialize thread data
-    sg::ThreadData rootThreadData;
+    std::shared_ptr<sg::ThreadData> rootThreadData = std::make_shared<sg::ThreadData>();
     eval_t score = hce::getStaticEval(board);
     eval_t prevScore = score;
     std::string rootBestMove;
@@ -272,7 +273,7 @@ sg::ThreadData rootSearch(const ChessBoard board) {
             while (failsLeft and !inWindow) {
                 eval_t alpha = prevScore - lowerRadius;
                 eval_t beta = prevScore + upperRadius;
-                score = negamax(rootThreadData, board, depth_t(depth), depth_t(0), alpha, beta, 0, false);
+                score = negamax(*rootThreadData, board, depth_t(depth), depth_t(0), alpha, beta, 0, false);
                 if (score <= alpha) {
                     lowerRadius *= 2;
                     failsLeft--;
@@ -286,7 +287,7 @@ sg::ThreadData rootSearch(const ChessBoard board) {
                 } // end else
             } // end while failsLeft and !inWindow
             if (failsLeft == 0)
-                score = negamax(rootThreadData, board, depth_t(depth), depth_t(0), sg::SCORE_MIN, sg::SCORE_MAX, 0, false);
+                score = negamax(*rootThreadData, board, depth_t(depth), depth_t(0), sg::SCORE_MIN, sg::SCORE_MAX, 0, false);
             prevScore = score;
         }
         catch (const SearchCancelledException& e) {
@@ -295,15 +296,15 @@ sg::ThreadData rootSearch(const ChessBoard board) {
 
         // Step 2.2: Get elapsed time
         auto currentTime = std::chrono::high_resolution_clock::now();
-        auto msElapsed = std::chrono::duration_cast<std::chrono::milliseconds>(currentTime - rootThreadData.searchStartTime).count();
+        auto msElapsed = std::chrono::duration_cast<std::chrono::milliseconds>(currentTime - rootThreadData->searchStartTime).count();
 
         // Step 2.3: Print out stuff
-        rootBestMove = moveToLAN(rootThreadData.rootBestMove);
+        rootBestMove = moveToLAN(rootThreadData->rootBestMove);
 
-        std::cout << "info depth " << int(depth) << " nodes " << rootThreadData.nodes << " time " << msElapsed << " score cp " << score << " pv " << rootBestMove << std::endl;
+        std::cout << "info depth " << int(depth) << " nodes " << rootThreadData->nodes << " time " << msElapsed << " score cp " << score << " pv " << rootBestMove << std::endl;
 
         // Step 2.4: Check for soft time/depth/nodes limit
-        if (msElapsed > sg::softTimeLimit or rootThreadData.nodes >= sg::nodesLimit)
+        if (msElapsed > sg::softTimeLimit or rootThreadData->nodes >= sg::nodesLimit)
             break;
 
     }
