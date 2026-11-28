@@ -826,6 +826,6 @@ int main() {
 //    nullMoveTests();
 //    canTryNMPTests();
 //    stagedMovegenKiwipeteTest();
-    // examineSpecificPawnThreats();
+//    examineSpecificPawnThreats();
     return 0;
 }
