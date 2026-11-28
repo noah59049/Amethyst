@@ -806,6 +806,30 @@ void examineSpecificPawnThreats() {
     std::cout << std::endl;
 }
 
+void printConthistScoreRange() {
+    sg::depthLimit = 12;
+    sg::nodesLimit = INT64_MAX;
+    sg::hardTimeLimit = 1000000000;
+    sg::softTimeLimit = 1000000000;
+
+    std::shared_ptr<sg::ThreadData> threadData = rootSearch(ChessBoard::fromFEN("r1bq1rk1/1pp2ppp/2n1pn2/p2p2B1/2PP4/P1Q2N2/1P2PPPP/R3KB1R w KQ a6 0 9"));
+    int minScore = 0;
+    int maxScore = 0;
+    for (int i = 0; i < (1 << 25); i++) {
+        const int side = i & 1;
+        const int lastMoveFromTo = (i >> 1) & 4095;
+        const int fromTo = i >> 13;
+        const history_t score = threadData->conthist[side][lastMoveFromTo][fromTo];
+        if (score < minScore) {
+            minScore = score;
+        }
+        if (score > maxScore) {
+            maxScore = score;
+        }
+    }
+    std::cout << "Conthist min score is " << minScore << " max score is " << maxScore;
+}
+
 int main() {
     std::cout << "Hello, World!" << std::endl;
 //    runAllMovesTests();
@@ -827,5 +851,6 @@ int main() {
 //    canTryNMPTests();
 //    stagedMovegenKiwipeteTest();
 //    examineSpecificPawnThreats();
+    printConthistScoreRange();
     return 0;
 }
