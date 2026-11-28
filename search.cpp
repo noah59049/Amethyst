@@ -252,7 +252,7 @@ eval_t negamax(sg::ThreadData& threadData, const ChessBoard& board, depth_t dept
                     threadData.butterflyHistory[stm][fromTo] -= bonus + bonus * threadData.butterflyHistory[stm][fromTo] / 512;
 
                     // Conthist
-                    threadData.conthist[stm][lastMoveFromTo][fromTo] -= bonus - bonus * threadData.conthist[stm][lastMoveFromTo][fromTo] / 512;
+                    threadData.conthist[stm][lastMoveFromTo][fromTo] -= bonus + bonus * threadData.conthist[stm][lastMoveFromTo][fromTo] / 512;
                 } // end if move is quiet and is not the best move
             } // end for loop over moves tried
         } // end else
