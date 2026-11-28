@@ -220,17 +220,42 @@ eval_t negamax(sg::ThreadData& threadData, const ChessBoard& board, depth_t dept
         const history_t bonus = std::clamp(depth * depth, -512, 511);
         // Step 15A: bonus to cutoff move if it's quiet
         if (mvs::isQuiet(bestMove)) {
+            // Step 15A1: Butterfly history
             const auto fromTo = mvs::getFromTo(bestMove);
             threadData.butterflyHistory[stm][fromTo] += bonus - bonus * threadData.butterflyHistory[stm][fromTo] / 511;
+
+            // Step 15A2: Conthist
+            if (lastMove != 0) {
+                const auto lastMoveFromTo = mvs::getFromTo(lastMove);
+                threadData.conthist[stm][lastMoveFromTo][fromTo] += bonus - bonus * threadData.conthist[stm][lastMoveFromTo][fromTo] / 511;
+            } // End if last move != 0
         } // end if best move is quiet
 
         // Step 15B: malus to all quiet moves before this that didn't cause a cutoff
-        for (move_t move : movesTried) {
-            if (mvs::isQuiet(move) and move != bestMove) {
-                const auto fromTo = mvs::getFromTo(move);
-                threadData.butterflyHistory[stm][fromTo] -= bonus + bonus * threadData.butterflyHistory[stm][fromTo] / 512;
-            } // end if move is quiet and is not the best move
-        } // end for loop over moves tried
+        if (lastMove == 0) {
+            // Just butterfly history, no conthist
+            for (move_t move : movesTried) {
+                if (mvs::isQuiet(move) and move != bestMove) {
+                    const auto fromTo = mvs::getFromTo(move);
+                    threadData.butterflyHistory[stm][fromTo] -= bonus + bonus * threadData.butterflyHistory[stm][fromTo] / 512;
+                } // end if move is quiet and is not the best move
+            } // end for loop over moves tried
+        } // End if last move is 0
+        
+        else {
+            // Butterfly history and conthist
+            const auto lastMoveFromTo = mvs::getFromTo(lastMove);
+            for (move_t move : movesTried) {
+                if (mvs::isQuiet(move) and move != bestMove) {
+                    // Butterfly history
+                    const auto fromTo = mvs::getFromTo(move);
+                    threadData.butterflyHistory[stm][fromTo] -= bonus + bonus * threadData.butterflyHistory[stm][fromTo] / 512;
+
+                    // Conthist
+                    threadData.conthist[stm][lastMoveFromTo][fromTo] -= bonus - bonus * threadData.conthist[stm][lastMoveFromTo][fromTo] / 512;
+                } // end if move is quiet and is not the best move
+            } // end for loop over moves tried
+        } // end else
     } // end if bestScore >= beta
 
     // Step 16: Put something in the TT
