@@ -14,6 +14,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <limits>
+#include <memory>
 
 #include "flags.h"
 #include "chessboard.h"
@@ -621,8 +622,8 @@ void runEasyPuzzleTestSuite(const std::string& bookFilename, const std::string& 
     if (passed) {
         for (int i = 0; i < boards.size(); i++) {
             ChessBoard board = boards[i];
-            sg::ThreadData data = rootSearch(board);
-            std::string searchBestMove = moveToLAN(data.rootBestMove);
+            std::shared_ptr<sg::ThreadData> data = rootSearch(board);
+            std::string searchBestMove = moveToLAN(data->rootBestMove);
             bestMove = bestMoves[i];
 
             if (bestMove != searchBestMove) {
@@ -704,8 +705,9 @@ void printSEEOfMoves(const std::string& fen) {
 
 void nullMoveTests() {
     // Test 1: Null move in normal position
-    // Test 2: Null move when en passant is possible
-    // Test 3: Null move when halfmove is 99
+    // Test 2: Null move when white can take en passant
+    // Test 3: Null move when black can take en passant
+    // Test 4: Null move when halfmove is 99
 
     ChessBoard board1 = ChessBoard::fromFEN("8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1");
     board1.makeNullMove();
@@ -727,39 +729,39 @@ void nullMoveTests() {
 void canTryNMPTests() {
     std::cout << std::boolalpha;
 
-    // Test 0: startpos
+    // Test 1: startpos
     ChessBoard board = ChessBoard::startpos();
     std::cout << board.canTryNMP() << std::endl; // should be true
 
-    // Test 1: White in check
+    // Test 2: White in check
     board = ChessBoard::fromFEN("r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq - 0 1");
     std::cout << board.canTryNMP() << std::endl; // should be false
 
-    // Test 2: Black in check
+    // Test 3: Black in check
     board = ChessBoard::fromFEN("r2q1rk1/pP1p2pp/Q4n2/bbp1p3/Np6/1B3NBn/pPPP1PPP/R3K2R b KQ - 0 1");
     std::cout << board.canTryNMP() << std::endl; // should be false
 
-    // Test 3: White to move, both players have only king and pawns
+    // Test 4: White to move, both players have only king and pawns
     board = ChessBoard::fromFEN("4k3/pppppppp/8/8/8/8/PPPPPPPP/4K3 w - - 0 1");
     std::cout << board.canTryNMP() << std::endl; // should be false
 
-    // Test 4: Black to move, both players have only king and pawns
+    // Test 5: Black to move, both players have only king and pawns
     board = ChessBoard::fromFEN("4k3/pppppppp/8/8/8/8/PPPPPPPP/4K3 b - - 0 1");
     std::cout << board.canTryNMP() << std::endl; // should be false
 
-    // Test 5: White to move, white has king and pawns only, but black has other pieces
+    // Test 6: White to move, white has king and pawns only, but black has other pieces
     board = ChessBoard::fromFEN("4k3/pppppppp/3r4/8/8/8/PPPPPPPP/4K3 w - - 0 1");
     std::cout << board.canTryNMP() << std::endl; // should be false
 
-    // Test 6: Black to move, white has king and pawns only, but black has other pieces
+    // Test 7: Black to move, white has king and pawns only, but black has other pieces
     board = ChessBoard::fromFEN("4k3/pppppppp/3r4/8/8/8/PPPPPPPP/4K3 b - - 0 1");
     std::cout << board.canTryNMP() << std::endl; // should be true
 
-    // Test 6: Black to move, black has king and pawns only, but white has other pieces
+    // Test 8: Black to move, black has king and pawns only, but white has other pieces
     board = ChessBoard::fromFEN("4k3/pppppppp/3R4/8/8/8/PPPPPPPP/4K3 b - - 0 1");
     std::cout << board.canTryNMP() << std::endl; // should be false
 
-    // Test 7: White to move, black has king and pawns only but white has other pieces
+    // Test 9: White to move, black has king and pawns only but white has other pieces
     board = ChessBoard::fromFEN("4k3/pppppppp/3R4/8/8/8/PPPPPPPP/4K3 w - - 0 1");
     std::cout << board.canTryNMP() << std::endl; // should be true
 }
@@ -815,7 +817,7 @@ int main() {
 //    startposPerft(6); // This looks good
     // runPerftSuite("standard.epd", true);
 //    runZobristPerftSuite("standard.epd", true); // This only works if we stop printing halfmove and fullmove in fens
-   runEvalTestSuite("Noah.epd", "NoahResults.txt");
+//    runEvalTestSuite("Noah.epd", "NoahResults.txt");
 //    runEasyPuzzleTestSuite("easy_puzzles.txt", "easy_puzzle_answers.txt");
 //    printFenMoveOrder("r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1"); // kiwipete
 //    printFenMoveOrder("r1b1k2r/pPpp1p2/8/2b1p1pp/2Qnn1P1/2PP1N2/1qN1PPBP/R1B1K2R w KQkq - 0 14");
