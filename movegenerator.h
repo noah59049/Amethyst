@@ -20,9 +20,10 @@ private:
     size_t badTacticalsCount;
     bool hasGenerated;
     move_t ttMove;
+    move_t lastMove;
 
     move_t nextPseudolegalMove();
 public:
-    explicit MoveGenerator(const sg::ThreadData &threadData, const ChessBoard &board1, move_t ttMove);
+    explicit MoveGenerator(const sg::ThreadData &threadData, const ChessBoard &board1, move_t ttMove, move_t lastMove);
     move_t nextMove();
 }; // end class

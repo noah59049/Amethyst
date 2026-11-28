@@ -42,7 +42,7 @@ perft_t perft(const ChessBoard& board, depth_t depth) {
 //    std::cout << "all pseudolegal moves is size" << allPseudolegalMoves.size();
 
     perft_t count = 0;
-    MoveGenerator generator(threadData, board, 0);
+    MoveGenerator generator(threadData, board, 0, 0);
     while (move_t move = generator.nextMove()) {
         if (!board.isPseudolegal(move)) {
             std::cout << "FAILED isPseudolegal test: move " << moveToLAN(move) << "was in move list but failed isPseudolegal test" << std::endl;

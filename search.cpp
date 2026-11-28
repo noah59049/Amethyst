@@ -140,7 +140,7 @@ eval_t negamax(sg::ThreadData& threadData, const ChessBoard& board, depth_t dept
 
     // Step 11: Initialize variables for moves searched through
     MoveList movesTried;
-    MoveGenerator generator(threadData, board, ttMove);
+    MoveGenerator generator(threadData, board, ttMove, lastMove);
     eval_t newScore;
     eval_t bestScore = sg::SCORE_MIN;
     move_t bestMove = 0;
