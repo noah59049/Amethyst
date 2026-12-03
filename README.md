@@ -150,7 +150,12 @@ The code used to tune the eval weights are in the `tuner` directory, except for 
 
 [tunerext.cpp](tunerext.cpp) compiles to a shared library that the Python tuner in `tuner` calls to compute features from training positions. A shared library is used because calculating certain features is faster in python than C++.
 
-The library reads its training positions from a file named `Noah.epd` (currently I use a very slightly filtered version of `lichess-big3-resolved`) in the current working directory of the process that loads it. If it is not found there, it looks in `../build/release`. This is because the tuner library is sometimes called from `tuner`. Each line is a FEN followed by the game result as a number in square brackets. `[1.0]` = white wins, `[0.5]` = draw, `[0.0]` = black wins.
+`tuner_functions.py` contains most of the code; it has the code for the model forward pass, training loop, saving, loading and printing out models, and many tests.
+
+Individual models are usually trained in Jupyter notebooks.
+
+The shared library (`libamethyst_tuner.dylib` on my Mac) reads its training positions from a file named `Noah.epd` (currently I use a very slightly filtered version of `lichess-big3-resolved`) in the current working directory of the process that loads it. If it is not found there, it looks in `../build/release`. `Noah.epd` should be in the `build/release` directory, so the shared library can find it if called from `tuner` or `build/release`. `Noah.epd` is assumed to be formatted where each line is a FEN followed by the game result as a number in square brackets. `[1.0]` = white wins, `[0.5]` = draw, `[0.0]` = black wins.
+
 
 ### Tuner features
 The tuner is, at its core, logistic regression. The eval weights are tuned to maximize the likelihood of the observed results. Some features supported include:
