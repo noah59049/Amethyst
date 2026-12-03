@@ -37,30 +37,6 @@ This builds the following in `build/release/`:
 
 For a debug build, use `--preset debug` in both commands. The output then goes to `build/debug/`.
 
-## Tuner
-
-The code used to tune the eval weights are in the `tuner` directory, except for `tunerext.cpp`. The tuner uses a pytorch backend.
-
-### How it works
-
-[tunerext.cpp](tunerext.cpp) compiles to a shared library that the Python tuner in `tuner` calls to compute features from training positions. A shared library is used because calculating certain features is faster in python than C++.
-
-The library reads its training positions from a file named `Noah.epd` (currently I use a very slightly filtered version of `lichess-big3-resolved`) in the current working directory of the process that loads it. If it is not found there, it looks in `../build/release`. This is because the tuner library is sometimes called from `tuner`. Each line is a FEN followed by the game result as a number in square brackets. `[1.0]` = white wins, `[0.5]` = draw, `[0.0]` = black wins.
-
-### Tuner features
-The tuner is, at its core, logistic regression. The eval weights are tuned to maximize the likelihood of the observed results. Some features supported include:
-- King bucketed Piece Square Tables (PSTs), mobility evaluation, pawn threats.
-- Cross entropy loss
-- SGD, Adam, and LBFGS optimizers
-- L2 regularization
-- Variable learn rates
-- Train-test split
-- `nn.Embedding` optimizations for PSTs
-- Graphing loss
-- Saving and loading models to/from disk.
-- Printing out weights in a format used by `hce.cpp`
-
-
 ## Running
 
 Start the engine:
@@ -166,6 +142,29 @@ Most of the engine uses **bitboards**. A bitboard is a 64-bit integer with one b
 | [perft.h](perft.h) / [perft.cpp](perft.cpp) | Perft counts every position reachable to a given depth. Comparing the counts with known correct values is the standard way to test a move generator |
 | [tests.cpp](tests.cpp) | The test suite (perft, move encoding, and other checks), built as `amethyst_chess3_test` |
 
+## Tuner
+
+The code used to tune the eval weights are in the `tuner` directory, except for `tunerext.cpp`. The tuner uses a pytorch backend.
+
+### How it works
+
+[tunerext.cpp](tunerext.cpp) compiles to a shared library that the Python tuner in `tuner` calls to compute features from training positions. A shared library is used because calculating certain features is faster in python than C++.
+
+The library reads its training positions from a file named `Noah.epd` (currently I use a very slightly filtered version of `lichess-big3-resolved`) in the current working directory of the process that loads it. If it is not found there, it looks in `../build/release`. This is because the tuner library is sometimes called from `tuner`. Each line is a FEN followed by the game result as a number in square brackets. `[1.0]` = white wins, `[0.5]` = draw, `[0.0]` = black wins.
+
+### Tuner features
+The tuner is, at its core, logistic regression. The eval weights are tuned to maximize the likelihood of the observed results. Some features supported include:
+- King bucketed Piece Square Tables (PSTs), mobility evaluation, pawn threats.
+- Cross entropy loss
+- SGD, Adam, and LBFGS optimizers
+- L2 regularization
+- Variable learn rates
+- Train-test split
+- `nn.Embedding` optimizations for PSTs
+- Graphing loss
+- Saving and loading models to/from disk.
+- Printing out weights in a format used by `hce.cpp`
+
 ## AI use
 
 I used AI for a small part of this project:
@@ -175,5 +174,6 @@ I used AI for a small part of this project:
 - Writing a few of the tests in `tests.cpp` (ChatGPT)
 - Adding needed standard library headers to files missing them
 - Writing most of this README (Claude Code)
+- Possibly some other minor uses I didn't remember
 
 I wrote everything else myself, including the move generator, search, evaluation and tuner.
