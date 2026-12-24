@@ -20,22 +20,22 @@ move_t MoveGenerator::nextPseudolegalMove()  {
             board.getMoves(goodTacticals, TACTICAL_MOVES);
             // 2. Loop through moves, removing moves with bad SEE, the TT move, and scoring other moves
             for (int i = 0; i < goodTacticals.size; i++) {
-                const move_t move = goodTacticals.at(i);
-                if (move == ttMove) {
+                const ScoredMove scoredMove = goodTacticals.at(i);
+                if (scoredMove.move == ttMove) {
                     goodTacticals.moveList[i] = goodTacticals.pop_back();
                     i--;
                 }
-                else if (!board.isGoodSEE(move)) {
+                else if (!board.isGoodSEE(scoredMove.move)) {
                     goodTacticals.moveList[i] = goodTacticals.pop_back();
                     i--;
-                    quietsBadTacticals.push_back(move);
+                    quietsBadTacticals.push_back(scoredMove);
                 }
                 else {
-                    goodTacticals.moveList[i] |= getMVVLVAScore(move) << 22;
+                    goodTacticals.moveList[i].addScore(getMVVLVAScore(scoredMove.move));
                 } // end else
             } // end for loop over goodTacticals.size
             badTacticalsCount = quietsBadTacticals.size;
-            std::sort(goodTacticals.begin(), goodTacticals.end(), std::greater<>());
+            std::sort(goodTacticals.begin(), goodTacticals.end(), std::greater<ScoredMove>());
             hasGenerated = true;
         } // end if nextMoveIndex == 0
         if (nextMoveIndex == goodTacticals.size) {
@@ -44,7 +44,7 @@ move_t MoveGenerator::nextPseudolegalMove()  {
             nextMoveIndex = badTacticalsCount;
         } // end if we are out of good tactical moves
         else {
-            return goodTacticals.at(nextMoveIndex++);
+            return goodTacticals.at(nextMoveIndex++).move;
         }
     } // end if stage == GOOD_TACTICALS
     if (stage == QUIETS) {
@@ -52,7 +52,7 @@ move_t MoveGenerator::nextPseudolegalMove()  {
             const auto quietBegin = quietsBadTacticals.end();
             board.getMoves(quietsBadTacticals, QUIET_MOVES);
             for (unsigned int i = badTacticalsCount; i < quietsBadTacticals.size; i++) {
-                move_t move = quietsBadTacticals.at(i);
+                move_t move = quietsBadTacticals.at(i).move;
                 if (move == ttMove) {
                     quietsBadTacticals.moveList[i] = quietsBadTacticals.pop_back();
                 }
@@ -60,7 +60,7 @@ move_t MoveGenerator::nextPseudolegalMove()  {
                     const history_t butterflyHistoryScore = threadData.butterflyHistory[board.getSTM()][mvs::getFromTo(move)];
                     const history_t conthistScore = lastMove == 0 ? 0 : threadData.conthist[board.getSTM()][mvs::getFromTo(lastMove)][mvs::getFromTo(move)];
                     const history_t historyScore = std::clamp(butterflyHistoryScore + conthistScore, -512, 511);
-                    quietsBadTacticals.moveList[i] |= move_t(512 + historyScore) << 22;
+                    quietsBadTacticals.moveList[i].addScore(historyScore);
                 } // end else
             } // end for loop over i
             hasGenerated = true;
@@ -72,25 +72,25 @@ move_t MoveGenerator::nextPseudolegalMove()  {
         }
         else {
             // Lazy selection sort :)
-            move_t bestMove = 0;
+            ScoredMove bestScoredMove = ScoredMove::nullMove();
             size_t bestMoveIndex;
             for (size_t i = nextMoveIndex; i < quietsBadTacticals.size; i++) {
-                move_t move = quietsBadTacticals.at(i);
-                if (move > bestMove) {
-                    bestMove = move;
+                ScoredMove scoredMove = quietsBadTacticals.at(i);
+                if (scoredMove > bestScoredMove) {
+                    bestScoredMove = scoredMove;
                     bestMoveIndex = i;
                 } // end if move > bestMove
             } // end for loop
             quietsBadTacticals.moveList[bestMoveIndex] = quietsBadTacticals.moveList[nextMoveIndex];
             nextMoveIndex++;
-            return bestMove;
+            return bestScoredMove.move;
         } // end else
     } // end if stage == QUIETS
     if (stage == BAD_TACTICALS) {
         if (nextMoveIndex == badTacticalsCount)
             return 0;
         else
-            return quietsBadTacticals.at(nextMoveIndex++);
+            return quietsBadTacticals.at(nextMoveIndex++).move;
         // Bad tacticals were already generated in the generation of good tacticals
     } // end if stage == BAD_TACTICALS
     exit(1); // We shouldn't ever reach here

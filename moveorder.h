@@ -2,6 +2,6 @@
 #include "movelist.h"
 #include <cstdint>
 
-uint32_t getMVVLVAScore(move_t move);
+history_t getMVVLVAScore(move_t move);
 
-void scoreMovesByMVVLVA(MoveList& moves);
+void scoreMovesByMVVLVA(MoveList<ScoredMove>& moves);

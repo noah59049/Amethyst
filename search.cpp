@@ -41,13 +41,14 @@ eval_t qsearch(sg::ThreadData& threadData, const ChessBoard& board, const depth_
         alpha = bestScore;
 
     // Step 4: Get the move list, sorted by MVV-LVA
-    MoveList moves;
+    MoveList<ScoredMove> moves;
     board.getMoves(moves, TACTICAL_MOVES);
     scoreMovesByMVVLVA(moves);
-    std::sort(moves.begin(), moves.end(), std::greater<>());
+    std::sort(moves.begin(), moves.end(), std::greater<ScoredMove>());
 
     // Step 5: Search all the moves
-    for (move_t move : moves) {
+    for (ScoredMove scoredMove : moves) {
+        const move_t move = scoredMove.move;
         if (board.isLegal(move) and board.isGoodSEE(move)) {
             ChessBoard newBoard = board;
             newBoard.makemove(move);
@@ -139,7 +140,7 @@ eval_t negamax(sg::ThreadData& threadData, const ChessBoard& board, depth_t dept
     }
 
     // Step 11: Initialize variables for moves searched through
-    MoveList movesTried;
+    MoveList<move_t> movesTried;
     MoveGenerator generator(threadData, board, ttMove, lastMove);
     eval_t newScore;
     eval_t bestScore = sg::SCORE_MIN;

@@ -12,8 +12,8 @@
 class MoveGenerator {
 private:
     const sg::ThreadData& threadData;
-    MoveList goodTacticals;
-    MoveList quietsBadTacticals; // This stores the bad tacticals at the front, and quiets after that
+    MoveList<ScoredMove> goodTacticals;
+    MoveList<ScoredMove> quietsBadTacticals; // This stores the bad tacticals at the front, and quiets after that
     ChessBoard board;
     MovegenStage stage;
     size_t nextMoveIndex;

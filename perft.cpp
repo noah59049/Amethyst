@@ -15,7 +15,7 @@ perft_t perft(const ChessBoard& board, depth_t depth) {
 
     if (depth <= 0)
         return 1;
-    MoveList moves;
+    MoveList<move_t> moves;
     board.getMoves(moves, TACTICAL_MOVES);
     board.getMoves(moves, QUIET_MOVES);
 

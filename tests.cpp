@@ -649,10 +649,11 @@ void runEasyPuzzleTestSuite(const std::string& bookFilename, const std::string& 
     }
 } // end runEasyPuzzleTestSuite
 
+/*
 void printFenMoveOrder(const std::string& fen) {
     ChessBoard board = ChessBoard::fromFEN(fen);
-    MoveList rawMoves = board.getPseudoLegalMoves();
-    MoveList moves;
+    MoveList<ScoredMove> rawMoves = board.getPseudoLegalMoves();
+    MoveList<ScoredMove> moves;
     for (move_t move: rawMoves) {
         if (mvs::isTactical(move))
             moves.push_back(move);
@@ -673,6 +674,8 @@ void printFenMoveOrder(const std::string& fen) {
         std::cout << std::endl;
     }
 }
+*/
+// This function was too difficult to port over to new move list type, so I commented it out
 
 void manualTTTest() {
     TT tt;

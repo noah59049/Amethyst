@@ -6,7 +6,7 @@
 #include <algorithm>
 #include <cstdint>
 
-uint32_t getMVVLVAScore(move_t move) {
+history_t getMVVLVAScore(move_t move) {
     if (mvs::isPromotion(move)) {
         if (mvs::getPromotedPiece(move) != pcs::QUEEN)
             return 0;
@@ -22,9 +22,9 @@ uint32_t getMVVLVAScore(move_t move) {
 }
 
 // We assume all the moves in here are captures
-void scoreMovesByMVVLVA(MoveList& moves) {
-    for (move_t& move : moves)
-        move |= getMVVLVAScore(move) << 22;
+void scoreMovesByMVVLVA(MoveList<ScoredMove>& moves) {
+    for (ScoredMove& scoredMove : moves)
+        scoredMove.addScore(getMVVLVAScore(scoredMove.move));
     // Note that we add mvvlvaScore << 22 because that doesn't affect any of the information we have in a move
     // And using the high bits allows us to sort moves by raw value
 }
