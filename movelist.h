@@ -2,6 +2,7 @@
 #include <array>
 #include <cassert>
 #include "typedefs.h"
+#include "scoredmove.h"
 struct MoveList {
     std::array<move_t,256> moveList;
     unsigned int size = 0;
@@ -31,6 +32,39 @@ struct MoveList {
         return moveList.begin();
     }
     inline std::array<move_t,256>::iterator end() {
+        return moveList.begin() + size;
+    }
+};
+
+struct ScoredMoveList {
+    std::array<ScoredMove,256> moveList;
+    unsigned int size = 0;
+    ScoredMoveList()=default;
+    inline void push_back(ScoredMove move) {
+        assert(size < 256);
+        moveList[size] = move;
+        size++;
+    }
+
+    inline ScoredMove pop_back() {
+        assert(size > 0);
+        size--;
+        return moveList[size];
+    }
+
+    inline void trimToSize(const unsigned int newSize) {
+        if (size > newSize)
+            size = newSize;
+    }
+
+    [[nodiscard]] inline ScoredMove at (const unsigned int index) const {
+        return moveList[index];
+    }
+
+    inline std::array<ScoredMove,256>::iterator begin() {
+        return moveList.begin();
+    }
+    inline std::array<ScoredMove,256>::iterator end() {
         return moveList.begin() + size;
     }
 };
