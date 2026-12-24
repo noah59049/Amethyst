@@ -42,3 +42,5 @@ public:
 
     void put(zobrist_t zobristCode, move_t ttMove, eval_t eval, ttflag_t ttFlag, depth_t depth);
 };
+
+static_assert(sizeof(TTEntry) == 16);
