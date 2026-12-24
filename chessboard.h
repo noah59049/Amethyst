@@ -161,5 +161,5 @@ public:
     }
 };
 
-template void ChessBoard::getMoves<move_t>(MoveList<move_t>& moves, BasicMovegenStage stage) const;
-template void ChessBoard::getMoves<ScoredMove>(MoveList<ScoredMove>& moves, BasicMovegenStage stage) const;
+extern template void ChessBoard::getMoves<move_t>(MoveList<move_t>& moves, BasicMovegenStage stage) const;
+extern template void ChessBoard::getMoves<ScoredMove>(MoveList<ScoredMove>& moves, BasicMovegenStage stage) const;
