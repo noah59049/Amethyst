@@ -16,19 +16,27 @@ struct ScoredMove {
     }
 
     inline ScoredMove() {
-        
+
     }
 
     inline bool operator == (const ScoredMove& other) const {
-        return move == other.move;
+        return move == other.move && score == other.score;
     }
 
     inline bool operator > (const ScoredMove& other) const {
-        return score > other.score;
+        return score > other.score || (score == other.score && move > other.move);
     }
 
     inline bool operator < (const ScoredMove& other) const {
-        return score < other.score;
+        return score < other.score || (score == other.score && move < other.move);
+    }
+
+    inline bool operator >= (const ScoredMove& other) const {
+        return !(*this < other);
+    }
+
+    inline bool operator <= (const ScoredMove& other) const {
+        return !(*this > other);
     }
 
     inline void addScore(const history_t score) {
