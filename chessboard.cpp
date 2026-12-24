@@ -1114,3 +1114,6 @@ zobrist_t ChessBoard::getPawnKey() const {
 bool ChessBoard::canTryNMP() const {
     return !isInCheck() and colors[stm] != (colors[stm] & (pieceTypes[pcs::PAWN] | pieceTypes[pcs::KING]));
 }
+
+template void ChessBoard::getMoves<move_t>(MoveList<move_t>& moves, BasicMovegenStage stage) const;
+template void ChessBoard::getMoves<ScoredMove>(MoveList<ScoredMove>& moves, BasicMovegenStage stage) const;
