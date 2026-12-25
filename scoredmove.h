@@ -20,15 +20,15 @@ struct ScoredMove {
     }
 
     inline bool operator == (const ScoredMove& other) const {
-        return move == other.move && score == other.score;
+        return move == other.move;
     }
 
     inline bool operator > (const ScoredMove& other) const {
-        return score > other.score || (score == other.score && move > other.move);
+        return score > other.score;
     }
 
     inline bool operator < (const ScoredMove& other) const {
-        return score < other.score || (score == other.score && move < other.move);
+        return score < other.score;
     }
 
     inline bool operator >= (const ScoredMove& other) const {
